@@ -1,0 +1,46 @@
+<!-- templates/audit.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="card card-modern p-4">
+    <div class="d-flex align-items-center gap-2 mb-3">
+        <div class="bg-warning bg-opacity-10 text-warning p-2 rounded-3">
+            <i class="bi bi-shield-exclamation fs-4"></i>
+        </div>
+        <div>
+            <h4 class="fw-bold mb-0">Журнал аудита информационной безопасности</h4>
+            <small class="text-muted">Мониторинг входов, криптографических операций и попыток нарушения RBAC</small>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th>Время (UTC)</th>
+                    <th>Субъект (Логин)</th>
+                    <th>Событие безопасности</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td class="text-muted small">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    <td class="fw-semibold">{{ log.actor }}</td>
+                    <td>{{ log.action }}</td>
+                    <td>
+                        {% if log.status == 'SUCCESS' %}
+                        <span class="badge bg-success">SUCCESS</span>
+                        {% elif log.status == 'BLOCKED_RBAC' %}
+                        <span class="badge bg-danger">BLOCKED_RBAC</span>
+                        {% else %}
+                        <span class="badge bg-warning text-dark">{{ log.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

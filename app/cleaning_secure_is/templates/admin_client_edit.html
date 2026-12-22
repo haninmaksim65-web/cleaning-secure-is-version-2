@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card card-modern p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h4 class="fw-bold mb-1">Редактирование клиента #{{ client.id }}</h4>
+                    <small class="text-muted">Изменение учетных данных и параметров безопасности</small>
+                </div>
+                <a href="{{ url_for('manage_clients') }}" class="btn btn-sm bg-secondary">← Назад</a>
+            </div>
+
+            <form method="POST" action="{{ url_for('edit_client', client_id=client.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Логин клиента</label>
+                    <input type="text" name="username" class="form-control" value="{{ client.username }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        Номер телефона <span class="badge security-badge">Перешифровывается Fernet</span>
+                    </label>
+                    <input type="text" name="phone" class="form-control" value="{{ client.phone }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Статус учетной записи</label>
+                    <select name="role" class="form-select">
+                        <option value="client" {% if client.role =='client' %}selected{% endif %}>Активен (CLIENT)</option>
+                        <option value="blocked" {% if client.role =='blocked' %}selected{% endif %}>Заблокирован (BLOCKED)</option>
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Новый пароль (оставьте пустым, чтобы не менять)</label>
+                    <input type="password" name="new_password" class="form-control" placeholder="Введите новый пароль (хешируется Bcrypt)">
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-primary-custom w-100">
+                    Сохранить изменения клиента
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

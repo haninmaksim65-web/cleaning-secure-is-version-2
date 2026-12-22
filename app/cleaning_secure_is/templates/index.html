@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero-banner mb-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div>
+        <h2 class="fw-bold mb-1">Профессиональный клининг с защитой ваших данных</h2>
+        <p class="mb-0 opacity-75">Мгновенный расчет стоимости, проверенные специалисты и шифрование адресов клиентов по стандартам ИБ.</p>
+    </div>
+    {% if current_user.is_authenticated and current_user.role == 'client' %}
+    <a href="{{ url_for('create_order') }}" class="btn btn-light text-primary fw-bold px-4 py-2 rounded-pill shadow-sm">
+        <i class="bi bi-plus-circle me-1"></i> Заказать уборку
+    </a>
+    {% elif not current_user.is_authenticated %}
+    <a href="{{ url_for('login') }}" class="btn btn-light text-primary fw-bold px-4 py-2 rounded-pill shadow-sm">
+        Войти для заказа
+    </a>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <!-- Калькулятор стоимости -->
+    <div class="col-lg-5">
+        <div class="card card-modern h-100">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="bg-primary bg-opacity-10 text-primary p-2 rounded-3">
+                        <i class="bi bi-calculator-fill fs-4"></i>
+                    </div>
+                    <h4 class="fw-bold mb-0">Калькулятор стоимости</h4>
+                </div>
+
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Тип уборки</label>
+                        <select name="cleaning_type" class="form-select form-select-lg rounded-3">
+                            <option value="standard">🧹 Поддерживающая (60 ₽/м²)</option>
+                            <option value="deep">✨ Генеральная (110 ₽/м²)</option>
+                            <option value="post_repair">🛠️ После ремонта (160 ₽/м²)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Площадь помещения (м²)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="bi bi-rulers"></i></span>
+                            <input type="number" name="area" class="form-control form-control-lg" value="50" min="10" max="500" required>
+                            <span class="input-group-text bg-light">м²</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-light p-3 rounded-3 mb-3">
+                        <div class="form-check form-switch mb-2">
+                            <input class="form-check-input" type="checkbox" name="windows" id="w">
+                            <label class="form-check-label fw-medium" for="w">Мойка окон (+1 500 ₽)</label>
+                        </div>
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input" type="checkbox" name="pets" id="p">
+                            <label class="form-check-label fw-medium" for="p">Есть домашние животные (+15%)</label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-primary-custom w-100 fs-6">
+                        <i class="bi bi-lightning-charge-fill me-1"></i> Рассчитать стоимость
+                    </button>
+                </form>
+
+                {% if price %}
+                <div class="alert alert-success border-0 bg-success bg-opacity-10 text-success mt-3 mb-0 rounded-3 d-flex align-items-center justify-content-between">
+                    <span>Предварительный расчет:</span>
+                    <span class="fs-4 fw-bold">{{ price }} ₽</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Профили клинеров -->
+    <div class="col-lg-7">
+        <div class="card card-modern h-100">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="bg-info bg-opacity-10 text-info p-2 rounded-3">
+                            <i class="bi bi-people-fill fs-4"></i>
+                        </div>
+                        <h4 class="fw-bold mb-0">Профили специалистов</h4>
+                    </div>
+                    <span class="badge security-badge rounded-pill px-3 py-2">
+                        <i class="bi bi-patch-check-fill me-1"></i> Проверены СБ
+                    </span>
+                </div>
+
+                <div class="d-flex flex-column gap-3">
+                    {% for c in cleaners %}
+                    <div class="border rounded-4 p-3 bg-white d-flex align-items-start gap-3">
+                        <div class="avatar-circle">
+                            {{ c.full_name[0] }}
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                                <h5 class="fw-bold mb-0">{{ c.full_name }}</h5>
+                                <span class="badge bg-warning text-dark rounded-pill px-3">
+                                    <i class="bi bi-star-fill me-1"></i> {{ "%.2f"|format(c.rating) }} / 5.0
+                                </span>
+                            </div>
+                            <p class="text-muted small mb-2">
+                                <i class="bi bi-stars text-primary me-1"></i> Специализация: <strong>{{ c.specialization }}</strong>
+                            </p>
+                            <div class="d-flex flex-wrap gap-2 small">
+                                <span class="badge bg-light text-dark border">
+                                    <i class="bi bi-check2-circle text-success me-1"></i> Выполнено заказов: {{ c.completed_orders }}
+                                </span>
+                                <span class="badge security-badge">
+                                    <i class="bi bi-shield-fill-check me-1"></i> Допуск СБ активен
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

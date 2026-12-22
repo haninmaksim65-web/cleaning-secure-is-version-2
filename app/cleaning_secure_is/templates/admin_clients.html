@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card card-modern p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="fw-bold mb-1">Управление клиентами</h4>
+            <small class="text-muted">Просмотр, редактирование учетных записей и управление доступом заказчиков</small>
+        </div>
+        <span class="badge bg-primary">Всего клиентов: {{ clients|length }}</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Логин клиента</th>
+                    <th>Телефон (защита ПДн)</th>
+                    <th>Дата регистрации</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in clients %}
+                <tr>
+                    <td class="fw-bold">#{{ u.id }}</td>
+                    <td class="fw-semibold">{{ u.username }}</td>
+                    <td><span class="cipher-text">{{ u.phone if u.phone else 'Не указан' }}</span></td>
+                    <td class="text-muted small">{{ u.created_at.strftime('%Y-%m-%d %H:%M') if u.created_at else '-' }}</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('edit_client', client_id=u.id) }}" class="btn btn-sm bg-primary text-primary">
+                                Изменить
+                            </a>
+                            <form method="POST" action="{{ url_for('delete_client', client_id=u.id) }}" onsubmit="return confirm('Удалить клиента {{ u.username }} из системы?');">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-sm bg-danger">Удалить</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

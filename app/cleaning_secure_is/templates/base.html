@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CleanSecure — Защищенная ИС «Служба клининга»</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <nav class="navbar-custom">
+        <div class="container nav-wrap">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                CleanSecure <span class="brand-tag">ИС</span>
+            </a>
+
+            <ul class="navbar-nav">
+                <li><a class="nav-link" href="{{ url_for('index') }}">Калькулятор и Клинеры</a></li>
+                {% if current_user.is_authenticated %}
+                {% if current_user.role == 'client' %}
+                <li><a class="nav-link" href="{{ url_for('create_order') }}">Оформить заказ</a></li>
+                {% endif %}
+                <li><a class="nav-link" href="{{ url_for('order_history') }}">История заказов</a></li>
+                {% if current_user.role == 'admin' %}
+                <li><a class="nav-link text-warning" href="{{ url_for('manage_cleaners') }}">Сотрудники</a></li>
+                <li><a class="nav-link text-warning" href="{{ url_for('manage_clients') }}">Клиенты</a></li>
+                <li><a class="nav-link text-warning" href="{{ url_for('security_audit') }}">Аудит ИБ</a></li>
+                {% endif %}
+                {% endif %}
+            </ul>
+
+            <div class="d-flex align-items-center gap-2">
+                {% if current_user.is_authenticated %}
+                <span class="user-pill">{{ current_user.username }} · <strong>{{ current_user.role.upper() }}</strong></span>
+                <a class="btn btn-outline-light btn-sm" href="{{ url_for('logout') }}">Выход</a>
+                {% else %}
+                <a class="btn btn-outline-light btn-sm" href="{{ url_for('login') }}">Вход</a>
+                <a class="btn btn-info btn-sm fw-bold" href="{{ url_for('register') }}">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="container flex-grow-1 mb-4">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <div class="container">
+            Персональные данные защищены криптографическим алгоритмом Fernet (AES-128) · Ролевая модель доступа (RBAC)
+        </div>
+    </footer>
+
+</body>
+</html>

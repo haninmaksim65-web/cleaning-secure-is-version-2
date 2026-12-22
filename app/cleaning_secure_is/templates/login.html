@@ -1,0 +1,37 @@
+<!-- templates/login.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center py-4">
+    <div class="col-md-5 col-lg-4">
+        <div class="card card-modern p-4">
+            <div class="text-center mb-3">
+                <div class="bg-primary bg-opacity-10 text-primary d-inline-flex p-3 rounded-circle mb-2">
+                    <i class="bi bi-shield-lock-fill fs-2"></i>
+                </div>
+                <h4 class="fw-bold">Вход в систему</h4>
+                <p class="text-muted small">Аутентификация с проверкой хеша Bcrypt</p>
+            </div>
+
+            <form method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Логин</label>
+                    <input type="text" name="username" class="form-control rounded-3" placeholder="Введите логин" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Пароль</label>
+                    <input type="password" name="password" class="form-control rounded-3" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-primary-custom w-100">Войти в аккаунт</button>
+            </form>
+
+            <div class="mt-4 p-3 bg-light rounded-3 small">
+                <div class="fw-semibold text-dark mb-1"><i class="bi bi-key me-1"></i> Тестовые учетные записи:</div>
+                <div class="text-muted">Клиент: <code>client1</code> / <code>Client123!</code></div>
+                <div class="text-muted">Клинер: <code>cleaner1</code> / <code>Clean123!</code></div>
+                <div class="text-muted">Админ ИБ: <code>admin</code> / <code>Admin123!</code></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

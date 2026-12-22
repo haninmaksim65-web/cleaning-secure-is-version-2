@@ -1,0 +1,54 @@
+<!-- templates/history.html -->
+{% extends "base.html" %}
+{% block content %}
+<div class="card card-modern p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h4 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-2"></i>История заказов</h4>
+            <small class="text-muted">Отображение данных согласно политике ролевого доступа (RBAC)</small>
+        </div>
+        <span class="badge bg-primary rounded-pill px-3 py-2">Ваша роль: {{ current_user.role }}</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Дата</th>
+                    <th>Тип уборки</th>
+                    <th>Площадь</th>
+                    <th>Стоимость</th>
+                    <th>Статус</th>
+                    <th>Адрес объекта (Защита ПДн)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o, addr in orders_view %}
+                <tr>
+                    <td class="fw-bold text-primary">#{{ o.id }}</td>
+                    <td>{{ o.scheduled_date }}</td>
+                    <td>
+                        {% if o.cleaning_type == 'standard' %}Поддерживающая
+                        {% elif o.cleaning_type == 'deep' %}Генеральная
+                        {% else %}После ремонта{% endif %}
+                    </td>
+                    <td>{{ o.area_sqm }} м²</td>
+                    <td class="fw-semibold">{{ o.total_cost }} ₽</td>
+                    <td>
+                        {% if o.status == 'Выполнен' %}
+                        <span class="badge bg-success bg-opacity-10 text-success border border-success">Выполнен</span>
+                        {% elif o.status == 'В работе' %}
+                        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary">В работе</span>
+                        {% else %}
+                        <span class="badge bg-secondary bg-opacity-10 text-secondary border">Отменен</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="cipher-text">{{ addr }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

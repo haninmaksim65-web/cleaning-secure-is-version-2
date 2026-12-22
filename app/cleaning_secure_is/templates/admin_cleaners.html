@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row">
+    <div class="col-lg-5">
+        <div class="card card-modern p-4">
+            <h4 class="fw-bold mb-1">Добавить сотрудника</h4>
+            <p class="text-muted small mb-3">Создание учетной записи клинера (роль CLEANER)</p>
+
+            <form method="POST" action="{{ url_for('manage_cleaners') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">ФИО сотрудника</label>
+                    <input type="text" name="full_name" class="form-control" placeholder="Иванова Мария Петровна" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Специализация</label>
+                    <input type="text" name="specialization" class="form-control" placeholder="Генеральная уборка, химчистка" required>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Логин для входа</label>
+                        <input type="text" name="username" class="form-control" placeholder="cleaner3" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Начальный рейтинг</label>
+                        <input type="number" step="0.05" min="1" max="5" name="rating" class="form-control" value="5.00" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Телефон (шифруется в БД)</label>
+                    <input type="text" name="phone" class="form-control" placeholder="+7 (900) 123-45-67" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">Временный пароль (хешируется Bcrypt)</label>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-primary-custom w-100">
+                    Добавить сотрудника в штат
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card card-modern p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h4 class="fw-bold mb-1">Штат клинеров</h4>
+                    <small class="text-muted">Управление доступом и профилями специалистов</small>
+                </div>
+                <span class="badge bg-primary">Всего: {{ cleaners|length }}</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>ФИО и специализация</th>
+                            <th>Логин</th>
+                            <th>Рейтинг</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in cleaners %}
+                        <tr>
+                            <td class="fw-bold">#{{ c.id }}</td>
+                            <td>
+                                <div class="fw-semibold">{{ c.full_name }}</div>
+                                <small class="text-muted">{{ c.specialization }}</small>
+                                {% if not c.is_verified %}
+                                <div><span class="badge bg-danger mt-1">Допуск СБ приостановлен</span></div>
+                                {% endif %}
+                            </td>
+                            <td><code>{{ c.user.username }}</code></td>
+                            <td><span class="badge bg-warning">{{ "%.2f"|format(c.rating) }}</span></td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a href="{{ url_for('edit_cleaner', cleaner_id=c.id) }}" class="btn btn-sm bg-primary text-primary">
+                                        Изменить
+                                    </a>
+                                    <form method="POST" action="{{ url_for('delete_cleaner', cleaner_id=c.id) }}" onsubmit="return confirm('Удалить сотрудника {{ c.full_name }} из системы?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm bg-danger">Удалить</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+

@@ -39,15 +39,23 @@ def calculate_cleaning_cost(cleaning_type: str, area: float, windows: bool, pets
 # Главная страница: калькулятор + профили клинеров (доступно всем, включая Гостя)
 @app.route('/', methods=['GET', 'POST'])
 def index():
-    cleaners = CleanerProfile.query.all()
-    calculated_price = None
+    price = None
     if request.method == 'POST':
         c_type = request.form.get('cleaning_type', 'standard')
-        area = max(10.0, float(request.form.get('area', 40)))
+        area_raw = request.form.get('area', '').strip()
+        if not area_raw.isdigit() or len(area_raw) > 3 or int(area_raw) > 500:
+            flash('Не более 500', 'danger')
+            return redirect(url_for('index'))
+        if int(area_raw) < 10:
+            flash('Не менее 10', 'danger')
+            return redirect(url_for('index'))
+        area = float(area_raw)
         windows = bool(request.form.get('windows'))
         pets = bool(request.form.get('pets'))
-        calculated_price = calculate_cleaning_cost(c_type, area, windows, pets)
-    return render_template('index.html', cleaners=cleaners, price=calculated_price)
+        price = calculate_cleaning_cost(c_type, area, windows, pets)
+
+    cleaners = CleanerProfile.query.order_by(CleanerProfile.id.asc()).all()
+    return render_template('index.html', price=price, cleaners=cleaners)
 
 # Регистрация с хешированием пароля (Bcrypt) и шифрованием телефона
 @app.route('/register', methods=['GET', 'POST'])
@@ -129,6 +137,9 @@ def create_order():
             flash('Некорректный формат даты.', 'danger')
             return redirect(url_for('create_order'))
 
+        if sched_date < datetime.now().date():
+            flash('Нельзя оформить заказ на прошедшую дату. Выберите сегодняшнюю или будущую дату.', 'danger')
+            return redirect(url_for('create_order'))
         # Проверка занятости выбранного клинера на указанную дату
         busy = Order.query.filter(
             Order.cleaner_id == cleaner_id,
@@ -158,7 +169,8 @@ def create_order():
         flash(f'Заказ #{order.id} оформлен! Стоимость: {cost} руб.', 'success')
         return redirect(url_for('order_history'))
 
-    return render_template('order_new.html', cleaners=cleaners)
+    today_str = datetime.now().strftime('%Y-%m-%d')
+    return render_template('order_new.html', cleaners=cleaners, min_date=today_str)
 
 # Защищенная история заказов (RBAC + защита от IDOR + защита от инсайдеров)
 @app.route('/history')
@@ -187,7 +199,46 @@ def order_history():
 
     log_event(current_user.username, "Просмотр истории заказов", "SUCCESS")
     return render_template('history.html', orders_view=orders_view)
+@app.route('/cleaner/dashboard')
+@login_required
+@role_required('cleaner')
+def cleaner_dashboard():
+    profile = CleanerProfile.query.filter_by(user_id=current_user.id).first()
+    if not profile:
+        flash('Профиль клинера не найден. Обратитесь к администратору.', 'danger')
+        return redirect(url_for('index'))
 
+    orders = Order.query.filter_by(cleaner_id=profile.id).order_by(Order.scheduled_date.desc()).all()
+    orders_view = []
+    for o in orders:
+        # Активный заказ — адрес открыт, выполненный — замаскирован
+        addr = o.address if o.status == 'В работе' else mask_address(o.address)
+        orders_view.append((o, addr))
+
+    return render_template('cleaner_dashboard.html', profile=profile, orders_view=orders_view)
+
+
+# Завершение активного заказа клинером (с автоматическим маскированием адреса)
+@app.route('/cleaner/order/<int:order_id>/complete', methods=['POST'])
+@login_required
+@role_required('cleaner')
+def complete_order(order_id):
+    profile = CleanerProfile.query.filter_by(user_id=current_user.id).first()
+    order = db.session.get(Order, order_id)
+
+    # Защита от IDOR: клинер может завершить только свой активный заказ
+    if not profile or not order or order.cleaner_id != profile.id:
+        log_event(current_user.username, f"Попытка изменить чужой заказ #{order_id}", "BLOCKED_RBAC")
+        abort(403)
+
+    if order.status == 'В работе':
+        order.status = 'Выполнен'
+        profile.completed_orders = (profile.completed_orders or 0) + 1
+        db.session.commit()
+        log_event(current_user.username, f"Заказ #{order.id} выполнен; адрес замаскирован", "SUCCESS")
+        flash(f'Заказ #{order.id} отмечен как выполненный! Адрес клиента автоматически скрыт.', 'success')
+
+    return redirect(url_for('cleaner_dashboard'))
 # Журнал аудита безопасности (ТОЛЬКО для роли Admin)
 @app.route('/audit')
 @login_required

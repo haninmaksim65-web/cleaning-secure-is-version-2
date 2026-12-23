@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Карточка профиля клинера -->
+<div class="card card-modern p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="avatar-circle">{{ profile.full_name[0] }}</div>
+            <div>
+                <h4 class="fw-bold mb-1">{{ profile.full_name }}</h4>
+                <p class="text-muted small mb-1">Специализация: <strong>{{ profile.specialization }}</strong></p>
+                <div class="d-flex flex-wrap gap-2">
+                    <span class="badge bg-warning">Рейтинг: {{ "%.2f"|format(profile.rating) }} / 5.0</span>
+                    <span class="badge bg-primary">Выполнено заказов: {{ profile.completed_orders }}</span>
+                    {% if profile.is_verified %}
+                    <span class="badge security-badge">Допуск СБ активен</span>
+                    {% else %}
+                    <span class="badge bg-danger">Допуск СБ приостановлен</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="text-muted small">
+            <div>Логин: <code>{{ current_user.username }}</code></div>
+            <div>Политика ИБ: <strong>Контекстное раскрытие ПДн</strong></div>
+        </div>
+    </div>
+</div>
+
+<!-- Таблица выездов клинера -->
+<div class="card card-modern p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h4 class="fw-bold mb-1">Мои выезды и заказы</h4>
+            <small class="text-muted">Адрес доступен только для заказов в статусе «В работе» и скрывается после завершения</small>
+        </div>
+        <span class="badge bg-primary">Всего заявок: {{ orders_view|length }}</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Дата выезда</th>
+                    <th>Тип уборки</th>
+                    <th>Площадь</th>
+                    <th>Стоимость</th>
+                    <th>Адрес объекта</th>
+                    <th>Статус / Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for o, addr in orders_view %}
+                <tr>
+                    <td class="fw-bold text-primary">#{{ o.id }}</td>
+                    <td>{{ o.scheduled_date }}</td>
+                    <td>
+                        {% if o.cleaning_type == 'standard' %}Поддерживающая
+                        {% elif o.cleaning_type == 'deep' %}Генеральная
+                        {% else %}После ремонта{% endif %}
+                    </td>
+                    <td>{{ o.area_sqm }} м²</td>
+                    <td class="fw-semibold">{{ o.total_cost }} ₽</td>
+                    <td><span class="cipher-text">{{ addr }}</span></td>
+                    <td>
+                        {% if o.status == 'В работе' %}
+                        <form method="POST" action="{{ url_for('complete_order', order_id=o.id) }}"
+                              onsubmit="return confirm('Подтвердить выполнение заказа #{{ o.id }}? После этого адрес клиента будет скрыт.');">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <button type="submit" class="btn btn-sm btn-success">Завершить уборку</button>
+                        </form>
+                        {% elif o.status == 'Выполнен' %}
+                        <span class="badge bg-success">Выполнен (адрес скрыт)</span>
+                        {% else %}
+                        <span class="badge bg-secondary">{{ o.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center text-muted py-4">Назначенных заказов пока нет.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

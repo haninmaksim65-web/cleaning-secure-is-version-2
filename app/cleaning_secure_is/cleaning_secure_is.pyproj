@@ -44,6 +44,7 @@
     <Content Include="templates\admin_cleaner_edit.html" />
     <Content Include="templates\admin_client_edit.html" />
     <Content Include="templates\admin_clients.html" />
+    <Content Include="templates\cleaner_dashboard.html" />
     <Content Include="templates\index.html" />
     <Content Include="templates\login.html" />
     <Content Include="templates\audit.html" />

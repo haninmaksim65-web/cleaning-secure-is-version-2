@@ -20,6 +20,9 @@
                 {% if current_user.role == 'client' %}
                 <li><a class="nav-link" href="{{ url_for('create_order') }}">Оформить заказ</a></li>
                 {% endif %}
+                {% if current_user.role == 'cleaner' %}
+                <li><a class="nav-link text-warning" href="{{ url_for('cleaner_dashboard') }}">Кабинет клинера</a></li>
+                {% endif %}
                 <li><a class="nav-link" href="{{ url_for('order_history') }}">История заказов</a></li>
                 {% if current_user.role == 'admin' %}
                 <li><a class="nav-link text-warning" href="{{ url_for('manage_cleaners') }}">Сотрудники</a></li>

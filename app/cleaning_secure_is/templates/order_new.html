@@ -25,7 +25,7 @@
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Дата уборки</label>
-                        <input type="date" name="scheduled_date" class="form-control" required>
+                        <input type="date" name="scheduled_date" class="form-control" min="{{ min_date }}" required>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Площадь (м²)</label>
